@@ -190,6 +190,16 @@ table.lb tr.me td{background:#fdf3d0;font-weight:700}
 .series-tier .st-cond{font-size:12px;color:var(--mut)}
 .series-claim{flex:none;width:auto;padding:7px 14px;margin:0}
 .series-claim[disabled]{opacity:.55}
+.series-liezhuan{flex:none;width:auto;padding:7px 12px;margin:0}
+/* BK-PJL-002 纪念列传（文案定版稿《六合拼将传》，衬线体对齐母本观感） */
+.liezhuan-lead{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:13px;line-height:1.9;color:#6b5d43;border-bottom:1px dashed var(--line);padding-bottom:10px;margin:4px 0 6px;text-align:left}
+.liezhuan-body p{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:15px;line-height:2;margin:10px 0;text-align:justify}
+.liezhuan-body p.lz-end{text-align:right}
+/* BK-DAOLIU-001 首页联赛导流常驻入口＋公告跳转按钮 */
+.league-box{margin-top:8px;border:1px solid var(--gold2);background:#fff8e1;border-radius:10px;padding:10px 12px;cursor:pointer}
+.league-t{font-weight:700;font-size:14px}
+.league-note{font-size:12px;color:#6b5d43;margin-top:3px;line-height:1.6}
+.notice-link-btn{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -200,7 +210,7 @@ table.lb tr.me td{background:#fdf3d0;font-weight:700}
 <script>// 《巨星拼图：巅峰王朝》配置表——全部数值常量集中于此，代码禁散落魔法数（防屎山纪律 §1.3）
 window.BK_CONFIG = {
   GAME_NAME: '巨星拼图：巅峰王朝',
-  VERSION: 'v1.8',
+  VERSION: 'v2.0',
   LB_API_BASE: 'https://app-6577eaef3c-d1gmtlqu9702c7de1-1252166086.ap-shanghai.app.tcloudbase.com/api',
   LB_ENV_ID: 'app-6577eaef3c-d1gmtlqu9702c7de1',
   BOARD_PREFIX: 'bk_',
@@ -1957,6 +1967,7 @@ window.BK_ensureArt = function(){
     + '<div class="row"><button class="btn" id="b-shop">生涯规划商店</button><button class="btn" id="b-save">存档页</button></div>'
     + '<div class="row"><button class="btn" id="b-notice">📜 更新公告'+(noticeUnread()?'<span class="ndot"></span>':'')+'</button><button class="btn" id="b-group">💬 拼将交流群</button></div>'
     + '<button class="btn" id="b-series">🧩 拼将令 <span id="series-chip"></span></button>'
+    + '<div class="league-box" id="b-league"><div class="league-t">🏆 新作参赛中，帮我冲一次榜</div><div class="league-note">参赛新作《我在联赛当经理》：当经理买人打联赛，离线也在攒收益。比赛冲 5000 人，点开玩两分钟帮大忙。</div></div>'
     + '<div class="row"><button class="btn ghost" id="b-rules">归队规则与玩法</button><button class="btn ghost" id="b-mute">'+(audioMuted()?'🔇 音效关（点击开启）':'🔊 音效开（点击静音）')+'</button></div></div>'
     + '<div class="foot">'+C.GAME_NAME+' '+C.VERSION+'</div>';
     bind('b-new', ()=>{ view='setup'; render(); });
@@ -1971,10 +1982,12 @@ window.BK_ensureArt = function(){
     bind('b-notice', showNotice);
     bind('b-group', showGroup);
     bind('b-series', openSeries);
+    bind('b-league', showNotice);
     seriesRenderChip();
   }
   // —— 更新公告（母本 NOTICES 同款：未读红点，打开即已读）——
   const NOTICES = [
+    { v:'v2.0', d:'11月23日', t:'新作参赛中，帮我冲一次榜', body:'我在虎扑 AI 工坊主题创作大赛的新作《我在联赛当经理》正在冲运营期数据：累计访问过 5000 才算达标。点下方按钮直接过去玩，买人、排阵容、打联赛，关掉游戏也在攒收益，第二天回来领。每天打开一次，就是最实在的支持。', link:{ label:'去玩《我在联赛当经理》', url:'https://activity-static.hupu.com/shaper/published/app_e3301d52aa/index.html?shaper_preview=1' } },
     { v:'v1.9', d:'11月18日', t:'拼将令 · 六作同辉', items:['🧩 拼将令上线：首页新增「🧩 拼将令」入口——乱世 / 封神 / 水浒 / 巨星 / 大荒 / 有嘻哈六作同辉，在任一作打出结局即可点亮一格；老玩家图鉴里已有的结局，进游戏打开面板就会自动对账点亮','🏅 集作领奖：点亮 2 作领称号「初入乱世」（上榜昵称带前缀，可在拼将令面板里关）、点亮 4 作领系列海报边框（生成构筑海报自动换上）、点亮 6 作且至少 3 作打出非最易结局领限定称号「六合拼将」＋纪念列传','↗ 下一站推荐：拼将令面板会指路还没点亮的那一款——同一个虎扑账号，六作进度自动记在这本令上'] },
     { v:'v1.8', d:'11月8日', t:'羁绊系统上线', items:['💞 新增「羁绊」：同一赛季凑齐配对球星（如水花兄弟、姚麦组合、神与王），两人被夺的能力联手补强——短板补得多，强强联手也有保底','📺 追羁绊广告：已锁定羁绊一员后，看广告可让下一批候选必出搭档（每局 2 次）；伯德与魔术师的《宿敌》触发后，还能看广告「化敌为友」还原扣减','💞 选秀卡与拼图槽新增羁绊进度角标（💞 羁绊名 n/2，触发变 ✓）；图鉴新增「羁绊」页，12 个羁绊的配对与效果全公开','🎵 新增 BGM 与音效：球馆律动背景音乐＋夺技/羁绊/胜负音效（首页可一键静音）；选秀卡羁绊标记升级成醒目条——搭档已锁定、就差这一张时会重点提醒；首页与结算页新增「💞 羁绊一览」直达入口'] },
     { v:'v1.7', d:'11月7日', t:'广告奖励修复（紧急）', items:['🛠️ 修复「广告看完不给奖励」：发奖通道按《乱世拼将》线上实证口径重做，看完当场发奖，不再无声丢失','此前白看的广告很抱歉——补偿已备好：交流群弹窗内领取生涯功勋点 ×150＋定向招募 ×1（每人限领一次，福利码只在群内发布，进群可领）','本版同时包含 v1.6 全站视觉重做（纸墨风）与球员数据修正'] },
@@ -1989,8 +2002,21 @@ window.BK_ensureArt = function(){
   function noticeUnread(){ try{ return localStorage.getItem('bk_notice_seen') !== NOTICES[0].v; }catch(e){ return false; } }
   function showNotice(){
     try{ localStorage.setItem('bk_notice_seen', NOTICES[0].v); }catch(e){}
-    modal('<h3>📜 更新公告</h3>' + NOTICES.map(n=>'<div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px"><b>'+n.v+' · '+n.t+'</b> <span style="color:#7a6c4f;font-size:12px">'+n.d+'</span><ul style="margin:6px 0 2px;padding-left:18px">'+n.items.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>').join('') + '<button class="btn ghost" id="m-close3">关闭</button>');
+    modal('<h3>📜 更新公告</h3>' + NOTICES.map(n=>'<div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px"><b>'+n.v+' · '+n.t+'</b> <span style="color:#7a6c4f;font-size:12px">'+n.d+'</span>' + (n.body ? '<p style="margin:6px 0 2px;line-height:1.7">'+n.body+'</p>' : '<ul style="margin:6px 0 2px;padding-left:18px">'+(n.items||[]).map(i=>'<li>'+i+'</li>').join('')+'</ul>') + (n.link ? '<button class="btn primary notice-link-btn" data-nurl="'+n.link.url+'">'+n.link.label+'</button>' : '') + '</div>').join('') + '<button class="btn ghost" id="m-close3">关闭</button>');
     bind('m-close3', ()=>{ closeModal(); render(); });
+    document.querySelectorAll('.notice-link-btn').forEach(b => { b.onclick = () => openLeagueLink(b.getAttribute('data-nurl')); });
+  }
+  // —— 联赛导流跳转 BK-DAOLIU-001：只走 ColorboxAI.navigate.to 主通道＋失败 toast；
+  // 无 SDK 时只提示、绝不新开窗口兜底（封神 v14 实锤：新窗口调用会被 Shaper 检测判高危「跳转门禁」阻断）——
+  function openLeagueLink(url){
+    try{
+      if(window.ColorboxAI && window.ColorboxAI.navigate && typeof window.ColorboxAI.navigate.to === 'function'){
+        const r = window.ColorboxAI.navigate.to({ url });
+        if(r && typeof r.then === 'function') r.then(res => { if(res && res.code !== 200) toast('打开失败，请稍后再试'); }).catch(() => { toast('打开失败，请稍后再试'); });
+        return;
+      }
+    }catch(e){}
+    toast('请在虎扑 App 内打开本页后再试');
   }
   // —— 拼将令 BK-PJL-001（跨作联动；进度单一事实源在服务端 series_progress/series_claims，客户端只缓存展示；结构对齐乱世母本，回填源换本作 Meta.endingsSeen）——
   const SERIES_ORDER = ['ls', 'fs', 'sh', 'bk', 'sj', 'yx'];
@@ -2064,7 +2090,8 @@ window.BK_ensureArt = function(){
       const btn = claimed ? '<button class="btn ghost series-claim" disabled>已领取</button>'
         : can ? '<button class="btn primary series-claim" data-series-claim="' + t.tier + '">领取</button>'
         : '<button class="btn ghost series-claim" disabled>' + ((t.tier === 6 && me.litCount >= 6) ? '差非最易结局' : ('差 ' + (t.tier - me.litCount) + ' 作')) + '</button>';
-      return '<div class="series-tier"><div class="st-info"><div class="st-name">' + t.tier + ' 档 · ' + t.name + '</div><div class="st-cond">' + t.cond + '</div></div>' + btn + '</div>';
+      const lz = (t.tier === 6 && claimed) ? '<button class="btn primary series-liezhuan" id="btn-liezhuan">📜 纪念列传</button>' : '';
+      return '<div class="series-tier"><div class="st-info"><div class="st-name">' + t.tier + ' 档 · ' + t.name + '</div><div class="st-cond">' + t.cond + '</div></div>' + btn + lz + '</div>';
     }).join('');
     const nextGame = SERIES_ORDER.find(g => !(me.games[g] && me.games[g].lit));
     const nextHtml = nextGame ? '<p style="color:var(--mut);font-size:13px;margin-top:10px">下一站推荐：《' + esc((me.games[nextGame] || {}).name || SERIES_NAMES[nextGame] || '') + '》——' + SERIES_TIPS[nextGame] + '。在虎扑里搜游戏名就能开玩，同一个账号，进度自动记在这本令上。</p>' : '<p style="color:var(--mut);font-size:13px;margin-top:10px">六界全通，无处不是归途。这本令，齐了。</p>';
@@ -2072,6 +2099,8 @@ window.BK_ensureArt = function(){
     const titleHtml = title ? '<label style="display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--mut)"><input type="checkbox" id="series-title-toggle" ' + (seriesTitleOn() ? 'checked' : '') + '> 在全服榜昵称前显示称号「' + title + '」</label>' : '';
     body.innerHTML = '<p style="text-align:center;margin:2px 0">已点亮 <b>' + me.litCount + '/6</b> · 非最易 <b>' + me.hardCount + '</b> 作' + (title ? ' · 我的称号「' + title + '」' : '') + '</p><div class="series-grid">' + cells + '</div>' + tiers + nextHtml + titleHtml;
     body.querySelectorAll('[data-series-claim]').forEach(b => { b.onclick = () => seriesClaim(Number(b.getAttribute('data-series-claim'))); });
+    const lzb = body.querySelector('#btn-liezhuan');
+    if(lzb) lzb.onclick = openLiezhuan;
     const tg = document.getElementById('series-title-toggle');
     if(tg) tg.onchange = () => { try{ localStorage.setItem('bk_series_title_on', tg.checked ? '1' : '0'); }catch(e){} toast(tg.checked ? '榜单称号已开启，下次上榜生效' : '榜单称号已关闭'); };
   }
@@ -2094,7 +2123,29 @@ window.BK_ensureArt = function(){
       seriesRenderPanel();
     });
   }
-  window.BK_Series = { open: openSeries, decorateName: seriesDecorateName, myTitle: seriesMyTitle, reportRun: seriesReportRun, claimedCache: seriesClaimedCache, fetchMe: seriesFetchMe, backfill: seriesBackfill };
+  /* 拼将令 6 档纪念列传 BK-PJL-002（文案定版稿 2026-11-13/11-18，正稿《六合拼将传》＋短稿；
+     只在服务端已领 6 档时经面板按钮打开，正文点开才渲染、不进初始 DOM，未领不见按钮与全文） */
+  const SERIES_LIEZHUAN_LEAD = '传曰：有客遍历六界——汉末夺技，拼十二术于一身，再造乾坤；封神逆榜，天命册上亲手改字；水泊聚义，义气功名两不负；篮坛拾片，拼巨星成队，捧杯登顶；大荒作传，万兽之名尽入图卷；巡演二十城，天桥唱至封神。六面令亮之日，客曰：所得不在令，在路上。后之来者当知：拼将之义，不在胜负之数，而在遍历之实。';
+  const SERIES_LIEZHUAN = [
+    '传曰：有客自远方来，无名无氏，囊中惟一令，令上无字。',
+    '初至汉末，天下鼎沸，群雄各拥绝技自重：吕布之勇、诸葛之智、曹操之略，皆不可近。客不求人赠，不向人借，只以一局为约，赢一技，取一技，十二技拼于一身。德不配位者，技反噬其主——客三起三落，病榻上写过遗书，白门楼前救过人。再造乾坤那一日，满座皆惊：原来无名之辈，真能把天下的本事，一件一件拼成自己的命。',
+    '继而登封神之台。天命有册，名姓皆在册上；客偏不信册，问姜子牙：榜上若无我名，又当如何？遂入阐截之间，夺宝、结盟、逆榜，一路打到榜文改字。封神次席不足贵，贵在那句「改写」——天命写好的，他偏要亲手涂掉一行。',
+    '台下水泊，又是另一番天地。这里不讲天命，讲义气；也不全讲义气，还讲功名。客与草莽同席大碗，分金银，也分去留。一百零八将的影子在梁山上空聚散，客立于泊边说：义要守，路也要自己选。后星聚天罡，水泊为之一空。',
+    '再入篮坛，不见刀兵，见冠冕。此界以拼图论英雄：巨星之技散作碎片，落满一地，客俯身拾取，一片一片，拼出一支横跨时代的队伍。抢七之夜，他拼至报销，又捧杯登顶——此界中人这才明白：所谓巨星，不过是有人把每一片都拾齐了。',
+    '终行大荒。瘴气万里，异兽载道，神性与野性如两河分流，世人必择其一。客两河皆涉：记万兽之名于图卷，登天阙，也困荒丘；吞天凶主的煞气沾过衣角，守图之人的灯火也照过夜路。图卷成神之日，大荒无一人不识此客——他不是来征服大荒的，他是来给大荒作传的。',
+    '最后至巡演之城，二十城灯火如昼。此界无疆场，有舞台；无功名，有声名。客以说唱为兵，巡演二十城，天桥唱到封神台，一季无虚场。至此六界俱遍，囊中之令，六面皆亮。',
+    '或问客：六界风物各异，所求者何？客出令示人，令上仍无一字。曰：「所得不在令上，在路上。每一局都是我亲自走完的——捷径我不是没见过，是没走过。」',
+    '后之来者，持令入局，当记此语：<b>拼将之义，不在胜负之数，而在一人之身，遍历六界之实。</b>',
+    '谨传。'
+  ];
+  function openLiezhuan(){
+    modal('<h3 style="text-align:center">📜 六合拼将传</h3>'
+      + '<p class="liezhuan-lead">' + SERIES_LIEZHUAN_LEAD + '</p>'
+      + '<div class="liezhuan-body">' + SERIES_LIEZHUAN.map((t, i) => '<p' + (i === SERIES_LIEZHUAN.length - 1 ? ' class="lz-end"' : '') + '>' + t + '</p>').join('') + '</div>'
+      + '<button class="btn ghost" id="m-liezhuan-close">关闭</button>');
+    bind('m-liezhuan-close', closeModal);
+  }
+  window.BK_Series = { open: openSeries, decorateName: seriesDecorateName, myTitle: seriesMyTitle, reportRun: seriesReportRun, claimedCache: seriesClaimedCache, fetchMe: seriesFetchMe, backfill: seriesBackfill, openLiezhuan: openLiezhuan, liezhuanLead: SERIES_LIEZHUAN_LEAD, liezhuanBody: SERIES_LIEZHUAN };
   // —— 拼将交流群（三作共用群，软资产同步项）——
   const GROUP_QR = 'data:image/png;base64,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';
   function showGroup(){
