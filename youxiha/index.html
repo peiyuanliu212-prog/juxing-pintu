@@ -521,12 +521,15 @@ window.ARC_IMG = {"0": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
       + '<button data-m="records">📜 战绩</button><button data-m="gallery">📖 图鉴</button><button data-m="boards">🏆 排行榜</button>'
       + '<button data-m="notice">📣 公告</button><button data-m="group">👥 交流群</button><button data-m="saves">💾 存档</button>'
       + '<button data-m="bonds">💞 羁绊</button><button data-m="feats">🏅 成就</button></div>'
+      + '<div class="card" style="margin-top:8px"><p class="hint" style="margin:0 0 6px;line-height:1.8">参赛新作《我在联赛当经理》：当经理买人打联赛，离线也在攒收益。比赛冲 5000 人，点开玩两分钟帮大忙。</p><button class="btn" id="b-league">去玩《我在联赛当经理》</button></div>'
       + '<button class="btn ghost" id="b-sound" style="margin-top:8px">' + (YX_AUDIO.isOn() ? '🔊 音乐音效：开' : '🔇 音乐音效：关') + '</button>';
     h += '<div class="card"><b>怎么玩</b><br><span style="font-size:13px;line-height:1.8;color:#6b5a44">先用 12 轮选人，从球星和嘉宾身上夺走 12 项说唱能力（选过的人不会再出现）。然后开启 <b>20 章巡演</b>：每一章一个场子、一位对手，选对打法才能赢；章节之间有随机插曲，中途有 3 次补给换人。<br>卡面颜色有讲究：金卡是传说，还有粉卡、绿卡和一张数值全是 ?? 的<b style="color:#1d8aa5">钻石卡</b>——夺走它的能力时，数值当场随机开出。<br>格局能到 <b style="color:#b3352c">100</b> 的只有库里和乔丹。阿耶莎藏着专属夺技「演技」，夺走它后面每场都有加成。凑齐特定的组合，还会触发隐藏<b>「羁绊」</b>（全 21 个）。<br>换一批、补给、判定重选、化敌为友，都能看广告追加次数；广告奖励没到账，重进游戏会自动核对补发。</span></div>';
     h += '<div class="foot">拼将系列第五作 · 正式版 v1.0</div>';
     app.innerHTML = h;
     var bsnd = document.getElementById('b-sound');
     if(bsnd) bsnd.onclick = function(){ YX_AUDIO.setOn(!YX_AUDIO.isOn()); render(); };
+    var blg = document.getElementById('b-league');
+    if(blg) blg.onclick = yxOpenLeague;
     var bc = document.getElementById('b-continue');
     if(bc) bc.onclick = function(){ render(); };
     document.getElementById('b-start').onclick = function(){
@@ -1234,13 +1237,26 @@ window.ARC_IMG = {"0": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
     h += '</div></div>';
     yxOverlay(h);
   }
+  /* ---------- 联赛导流（最强档，随 v1.2.0）：跳转走官方 ColorboxAI.navigate.to（点击触发、查 code、失败 toast）；站外无 SDK 时降级 window.open ---------- */
+  var YX_LEAGUE_URL = 'https://activity-static.hupu.com/shaper/published/app_e3301d52aa/index.html?shaper_preview=1';
+  function yxOpenLeague(){
+    try {
+      if (window.ColorboxAI && window.ColorboxAI.navigate && typeof window.ColorboxAI.navigate.to === 'function') {
+        window.ColorboxAI.navigate.to({ url: YX_LEAGUE_URL }).then(function(r){ if (r && r.code !== 200) yxToast('打开失败，请稍后再试'); }).catch(function(){ try { window.open(YX_LEAGUE_URL, '_blank'); } catch (e) {} });
+        return;
+      }
+    } catch (e) {}
+    try { window.open(YX_LEAGUE_URL, '_blank'); } catch (e) {}
+  }
   /* ---------- 公告（只许点开，绝不自动弹） ---------- */
   function yxOpenNotice(){
     var h = yxSheetHead('📣 公告') + '<div class="yx-body">' +
+      '<div class="card"><b>新作参赛中，帮我冲一次榜</b><p class="hint" style="margin:4px 0;line-height:1.8">我在虎扑 AI 工坊主题创作大赛的新作《我在联赛当经理》正在冲运营期数据：累计访问过 5000 才算达标。点下方按钮直接过去玩，买人、排阵容、打联赛，关掉游戏也在攒收益，第二天回来领。每天打开一次，就是最实在的支持。</p><button class="btn" data-yx-league="1">去玩《我在联赛当经理》</button></div>' +
       '<div class="card"><b>v1.0 · 正式开唱</b><p class="hint" style="margin:4px 0;line-height:1.8">《篮球有嘻哈》正式版上线：120 位选手、21 个羁绊、20 章巡演，全套搬进虎扑。<br>· 全服双榜开启：巡演之王（最佳一轮）＋今日最强（每日种子，人人同题）<br>· 拼将交流群福利：进群可领「定向点将资格 ×1」，福利码只在群内发布：下一局夺技时自选一位选手<br>· 首页新增「💞 羁绊」一览：21 个羁绊的配对与效果全公开，夺技前先查、照着凑；中途补给换人后，羁绊按新阵容重新结算<br>· 存档三槽＋云端短码，换设备输码取回<br>· 广告奖励全走平台核对：看完没到账，重进游戏自动补发</p></div>' +
       '<div class="card"><b>玩法一句话</b><p class="hint" style="margin:4px 0;line-height:1.8">12 轮夺技拼出你的 12 项说唱能力，20 章巡演选对打法一路赢下去。格局 100 只有库里和乔丹；张弛那张钻石卡，开出多少全看命。</p></div>' +
       '</div>';
-    yxOverlay(h);
+    var ov = yxOverlay(h);
+    ov.querySelectorAll('[data-yx-league]').forEach(function(b){ b.onclick = yxOpenLeague; });
   }
   /* ---------- 交流群＋福利 ---------- */
   function yxOpenGroup(){
